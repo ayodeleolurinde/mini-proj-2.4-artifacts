@@ -1,0 +1,38 @@
+name: Mini Project 2.4 - Artifacts & Pipeline Outputs
+
+on:
+  push:
+    branches:
+      - master
+      - main
+
+jobs:
+  build-job:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Output File
+        run: |
+          mkdir output
+          echo "Build Completed Successfully at $(date)" > output/build-output.txt
+          echo "Artifact Payload Ready" >> output/build-output.txt
+
+      - name: Upload Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: output/build-output.txt
+
+  verify-job:
+    needs: build-job
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Build Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: build-report
+          path: downloaded-output
+
+      - name: Inspect Downloaded Artifact
+        run: |
+          echo "=== VERIFYING DOWNLOADED ARTIFACT ==="
+          cat downloaded-output/build-output.txt
